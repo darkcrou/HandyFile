@@ -1,4 +1,10 @@
-# Handy
+# HandyFile
+
+> **HandyFile is a personal fork of [Handy](https://github.com/cjpais/Handy).** It is not
+> affiliated with, endorsed by, or supported by the Handy project. The Discord community,
+> sponsor links, and release downloads referenced in this README all belong to upstream
+> Handy — HandyFile publishes no releases of its own, so [building from
+> source](#installation) is currently the only way to install it.
 
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)
 
@@ -34,19 +40,18 @@ The process is entirely local:
 
 ### Installation
 
-1. Download the latest release from the [releases page](https://github.com/cjpais/Handy/releases) or the [website](https://handy.computer)
-   - **macOS**: Also available via [Homebrew cask](https://formulae.brew.sh/cask/handy): `brew install --cask handy`
-   - **Windows**: Also available via [winget](https://github.com/microsoft/winget-pkgs): `winget install cjpais.Handy` \
-     **Note:** The Homebrew cask and winget package are not maintained by the Handy developers.
-   - **Debian/Ubuntu**: Install the downloaded `.deb` with APT so required dependencies are installed automatically:
-     ```bash
-     sudo apt install ./Handy_*.deb
-     ```
-     Do not use `dpkg -i` unless the dependencies are already installed. If you already used it, run `sudo apt --fix-broken install`.
-2. Install the application
-3. Launch Handy and grant necessary system permissions (microphone, accessibility)
-4. Configure your preferred keyboard shortcuts in Settings
-5. Start transcribing!
+HandyFile publishes no releases, installers, or package-manager entries. Building from
+source is currently the only way to install it.
+
+1. Install the platform prerequisites listed in [BUILD.md](BUILD.md#prerequisites).
+2. Follow the [setup instructions](BUILD.md#setup-instructions) to fetch dependencies and the VAD model.
+3. Build a production bundle with `bun run tauri build`.
+4. Launch HandyFile and grant the necessary system permissions (microphone, accessibility).
+5. Configure your preferred keyboard shortcuts in Settings.
+
+> Upstream Handy publishes signed releases, a [Homebrew cask](https://formulae.brew.sh/cask/handy)
+> (`brew install --cask handy`), and a [winget package](https://github.com/microsoft/winget-pkgs)
+> (`winget install cjpais.Handy`). Those install upstream Handy, not HandyFile.
 
 ### Development Setup
 
@@ -443,13 +448,12 @@ Adjust the executable path if needed. This override only applies to apps launche
 
 ### How to Contribute
 
-1. **Check existing issues** at [github.com/cjpais/Handy/issues](https://github.com/cjpais/Handy/issues)
-2. **Fork the repository** and create a feature branch
-3. **Test thoroughly** on your target platform
-4. **Submit a pull request** with clear description of changes
-5. **Join the discussion** - reach out at [contact@handy.computer](mailto:contact@handy.computer)
+HandyFile is a personal fork and does not run a contribution process. Pull requests,
+issues, and discussions are not accepted here, and there is no `CONTRIBUTING.md` to follow.
 
-The goal is to create both a useful tool and a foundation for others to build upon—a well-patterned, simple codebase that serves the community.
+If you want to contribute to Handy itself — bug reports, feature discussions, translations,
+or code — go to [cjpais/Handy](https://github.com/cjpais/Handy). That project's contributor
+workflow, feature freeze, and community discussions apply there, not in this repository.
 
 ## Related Projects
 

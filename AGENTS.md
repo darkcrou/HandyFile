@@ -2,6 +2,32 @@
 
 This file provides guidance to AI coding assistants working with code in this repository.
 
+## This repository is a fork
+
+This repository is **HandyFile**, a personal fork of [cjpais/Handy](https://github.com/cjpais/Handy). It is not affiliated with, endorsed by, or supported by the upstream Handy project.
+
+- **Upstream:** `https://github.com/cjpais/Handy`
+- **Origin:** `git@github.com:darkcrou/HandyFile.git`
+- **No `upstream` remote is configured yet.** The policy for pulling upstream changes — remote name, cadence, and merge vs. rebase vs. cherry-pick — is undecided. See `docs/tickets/decide-upstream-sync-policy-for-the-handyfile-fork.md`. Do not add an `upstream` remote or merge upstream work without asking first.
+- **Known hazards** are ticketed rather than fixed: fork builds currently self-update into upstream releases (`docs/tickets/fork-builds-would-self-update-into-upstream-handy-releases.md`) and share upstream's app identifier `com.pais.handy` (`docs/tickets/app-identifier-com-pais-handy-collides-with-installed-upstre.md`).
+
+### What upstream documentation does not govern here
+
+Much of this file, the README, and `BUILD.md` is inherited from upstream and describes upstream's process. The following are **upstream's rules and do not apply to this repository**:
+
+- The feature freeze, the "Community Feedback" gate, and the requirement to gather support in upstream Discussions before proposing a feature.
+- Pull request and issue templates, blank-issue restrictions, and Discussions routing. The `.github/` directory has been removed from this fork.
+- `CONTRIBUTING.md` and `CONTRIBUTING_TRANSLATIONS.md` — both deleted. This fork has no contribution process and no translation-PR workflow.
+- Upstream's release pipeline, signing keys, and published artifacts.
+
+Where this file still links to upstream (Discord, `handy.computer`, sponsor pages), those links are credit and context for the inherited codebase, not entry points for work on this fork.
+
+### Branding
+
+The code is MIT-licensed (`LICENSE`), but the Handy name, logo, icon, and brand assets are not open source — see the brand clause in `README.md`. Unofficial forks must use their own branding and must not imply endorsement by or affiliation with the Handy project.
+
+HandyFile has not yet been rebranded in code: `src-tauri/tauri.conf.json` still sets `productName` to `Handy` and `identifier` to `com.pais.handy`. New user-facing strings and new documentation should say **HandyFile**.
+
 ## Development Commands
 
 **Prerequisites:**
