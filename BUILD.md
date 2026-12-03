@@ -144,6 +144,96 @@ sudo cp -a src-tauri/transcribe-libs/. /usr/lib/Handy/
 
 Resources only need re-copying if they change upstream (new icons, sounds, models, etc.).
 
+## Release Builds
+
+> **Salvaged record.** This section captures what the `.github/workflows/` directory did
+> before it was removed from this fork. It documents the mechanics of upstream's release
+> pipeline, not a verified manual procedure: the signing credentials belong to upstream
+> and are not available here. Treat it as a reference for what a signed release requires.
+
+A release was cut by bumping `version` in `src-tauri/tauri.conf.json`, building each
+row of the matrix below, signing the output, and attaching the artifacts to a release
+tagged `v<version>`. The tag name and release name both came from that version field.
+
+### Target matrix
+
+| Runner             | Target triple               | Bundles             |
+| ------------------ | --------------------------- | ------------------- |
+| `macos-26`         | `aarch64-apple-darwin`      | default (app, dmg)  |
+| `macos-latest`     | `x86_64-apple-darwin`       | default (app, dmg)  |
+| `ubuntu-22.04`     | `x86_64-unknown-linux-gnu`  | `deb`               |
+| `ubuntu-24.04`     | `x86_64-unknown-linux-gnu`  | `appimage,rpm`      |
+| `ubuntu-24.04-arm` | `aarch64-unknown-linux-gnu` | `appimage,deb,rpm`  |
+| `windows-latest`   | `x86_64-pc-windows-msvc`    | default (msi, nsis) |
+| `windows-11-arm`   | `aarch64-pc-windows-msvc`   | default (msi, nsis) |
+
+`--bundles` was passed through to `tauri build`; `--target` never was — the target was
+implied by the runner's host triple, so a manual build has to pass `--target` itself.
+Two Debian bases are used deliberately: `.deb` is built on 22.04 for the older glibc,
+while AppImage and RPM are built on 24.04.
+
+Release builds deliberately skipped the Rust cache, so a stale cached native library
+(`transcribe-cpp`/`ggml`) could never be linked into a shipped artifact.
+
+### Signing
+
+Everything below was gated on one `sign-binaries` switch; with it off, Tauri built
+unsigned and macOS fell back to ad-hoc signing (`signingIdentity: "-"`).
+
+| Platform          | Mechanism                                       | Environment variables                                                                                                                                                    |
+| ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| macOS             | `codesign` + notarization, driven by Tauri      | `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (or `APPLE_ID_PASSWORD`), `APPLE_TEAM_ID` |
+| Windows           | Azure Trusted Signing via `trusted-signing-cli` | `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID`                                                                                                              |
+| Updater artifacts | Tauri minisign                                  | `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`                                                                                                        |
+
+macOS signing imported the `.p12` into a throwaway `build.keychain` and derived
+`APPLE_SIGNING_IDENTITY` from the imported certificate's `Developer ID Application`
+common name instead of hardcoding it.
+
+Windows signing is not a `tauri build` flag: `bundle.windows.signCommand` in
+`src-tauri/tauri.conf.json` invokes `trusted-signing-cli`, whose Azure endpoint,
+account, and profile are configured there. Azure Trusted Signing is a cloud service,
+so Windows release signing cannot be reproduced offline.
+
+`bundle.createUpdaterArtifacts` produces the minisign-signed payloads consumed by
+`plugins.updater` — which in this fork still points at upstream's feed. See
+`docs/tickets/fork-builds-would-self-update-into-upstream-handy-releases.md`.
+
+### Pre-build configuration edits
+
+The pipeline did not build straight from the checked-in config. It patched
+`src-tauri/tauri.conf.json` in place with `jq` before building:
+
+- macOS x86_64: the ONNX Runtime framework path.
+- Linux deb: the `files` entry for `libonnxruntime.so.1`.
+
+Windows additionally merges `src-tauri/tauri.windows.conf.json`, which bundles
+`transcribe-libs` beside `Handy.exe`. Anything reproducing a release has to apply the
+same per-target edits, or the bundle ships without its inference libraries.
+
+### Platform traps
+
+These cost real debugging time upstream and are not obvious from the Tauri docs:
+
+- **Linux packages:** `libappindicator3-dev librsvg2-dev patchelf libasound2-dev libopenblas-dev libx11-dev libxtst-dev libxrandr-dev libgtk-layer-shell0 libgtk-layer-shell-dev`. On 24.04, `libwebkit2gtk-4.1*`, `libjavascriptcoregtk-4.1*`, and `gir1.2-*` are pinned to `=2.44.0-2`; arm64 also needs `xdg-utils`.
+- **Vulkan SDK:** LunarG apt repo `1.3.290` plus `mesa-vulkan-drivers` on x64 Linux, `1.4.335.0` on ARM Linux, `1.4.309.0` on x64 Windows.
+- **Windows x64:** `vcpkg install spirv-headers:x64-windows`, appended to `CMAKE_PREFIX_PATH` — otherwise ggml-vulkan's `find_package(SPIRV-Headers CONFIG)` fails.
+- **Windows ARM64:** ggml rejects MSVC on ARM, so the build switches to clang-cl: `CMAKE_GENERATOR=Ninja`, `CC`/`CXX`/`CMAKE_C(XX)_COMPILER=clang-cl`, `CMAKE_C(XX)_COMPILER_TARGET=aarch64-pc-windows-msvc`, `CL=/EHsc`, `RC=llvm-rc`, and `TRANSCRIBE_CMAKE_ARGS=-DGGML_NATIVE=OFF -DGGML_OPENMP=OFF`. OpenMP must stay off — clang-cl would leave unresolved `__kmpc_*` symbols.
+- **Windows DLL staging:** `HANDY_VC_REDIST_DIRS` must point at the VC redist CRT and OpenMP directories so they are staged into `src-tauri/transcribe-libs/`. On ARM64, `TAURI_WINDOWS_SIGNTOOL_PATH` must also be set, because tauri-bundler has no SDK mapping for that target.
+- **ONNX Runtime** is not vendored: `1.24.2` was downloaded per target (macOS x64 and Linux x64 from `blob.handy.computer`, Windows x64 from Microsoft's GitHub release), with `ORT_LIB_LOCATION` and `ORT_PREFER_DYNAMIC_LINK=1`. Windows ARM64 uses static ORT and no Vulkan feature.
+- **Linux bundling:** after `cargo build --release`, the build exported `LD_LIBRARY_PATH` from the `transcribe-link.json` output directory and installed `libtranscribe.so*`/`libggml*.so*` into `/usr/local/lib` before `ldconfig`. `linuxdeploy` fails hard on unresolved `NEEDED` entries.
+- **linuxdeploy swap:** Tauri's mirrored `linuxdeploy-<arch>.AppImage` in `${XDG_CACHE_HOME:-~/.cache}/tauri/` was replaced with the upstream `continuous` build, which supports exclusion patterns. `LINUXDEPLOY_EXCLUDED_LIBRARIES=libvulkan.so*;libwayland-client.so*` and `LINUXDEPLOY_OUTPUT_VERSION=<version>` were set for the bundle step.
+- **Windows long paths:** `LongPathsEnabled=1` and `git config --system core.longpaths true`.
+- **VAD model:** `src-tauri/resources/models/silero_vad_v4.onnx` must exist before building; CI never fetched it (see [Prerequisites](#prerequisites)).
+
+### What cannot be reproduced outside CI
+
+Release attachment (the GitHub release API call), `GITHUB_TOKEN`, runner provisioning,
+and the cache actions are all GitHub-specific. Azure Trusted Signing and Apple
+notarization both require upstream's credentials and network access. A manual release
+is therefore a from-scratch procedure: build each target, sign it, and upload the
+artifacts by hand.
+
 ## Troubleshooting
 
 ### macOS Accessibility remains enabled after a local rebuild
