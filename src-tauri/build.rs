@@ -109,7 +109,7 @@ fn stage_vc_runtime_dlls() {
 /// No-op unless `ORT_PREFER_DYNAMIC_LINK` + `ORT_LIB_LOCATION` are set for a Windows
 /// target — i.e. the CI dynamic-link path. A plain static build (no env) skips this
 /// and keeps the embedded ORT, and non-Windows targets bundle their ORT elsewhere
-/// (see build.yml frameworks/deb.files steps), so they are ignored here.
+/// (see the pre-build configuration edits in BUILD.md), so they are ignored here.
 fn stage_onnxruntime_dll() {
     use std::path::PathBuf;
 

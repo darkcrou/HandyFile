@@ -18,4 +18,4 @@ Next action: decide between
 (a) disabling the updater for fork builds (and documenting it), or
 (b) repointing endpoints at a HandyFile release feed with a newly generated keypair (bun run tauri signer generate).
 
-Depends on the release story: the signing secrets referenced by .github/workflows/build.yml are upstream's and do not transfer.
+Depends on the release story: the signing secrets referenced by the deleted `.github/workflows/build.yml` are upstream's and do not transfer.

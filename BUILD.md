@@ -92,8 +92,8 @@ ORT_LIB_LOCATION=$(brew --prefix onnxruntime)/lib ORT_PREFER_DYNAMIC_LINK=1 bun 
 ### 1. Clone the Repository
 
 ```bash
-git clone git@github.com:cjpais/Handy.git
-cd Handy
+git clone git@github.com:darkcrou/HandyFile.git
+cd HandyFile
 ```
 
 ### 2. Install Dependencies
@@ -115,6 +115,8 @@ bun run tauri build
 ```
 
 This compiles a release binary and generates platform-specific bundles (deb, rpm, AppImage on Linux; dmg on macOS; msi on Windows).
+
+**Windows:** `src-tauri/tauri.conf.json` configures a custom `bundle.windows.signCommand` that invokes `trusted-signing-cli` against upstream's Azure account. That tool is not installed by these prerequisites and the credentials are not available here, so `tauri build` stops at the signing step with `program not found`. Build with `bun run tauri build --no-bundle` to get an unsigned binary, or remove `signCommand` from the config to get an unsigned installer. See [Windows `tauri build` fails at bundling with `program not found`](#windows-tauri-build-fails-at-bundling-with-program-not-found).
 
 ## Linux Install (from source)
 
@@ -167,18 +169,25 @@ tagged `v<version>`. The tag name and release name both came from that version f
 | `windows-latest`   | `x86_64-pc-windows-msvc`    | default (msi, nsis) |
 | `windows-11-arm`   | `aarch64-pc-windows-msvc`   | default (msi, nsis) |
 
-`--bundles` was passed through to `tauri build`; `--target` never was — the target was
-implied by the runner's host triple, so a manual build has to pass `--target` itself.
-Two Debian bases are used deliberately: `.deb` is built on 22.04 for the older glibc,
-while AppImage and RPM are built on 24.04.
+`--bundles` was passed through to `tauri build` on every row. `--target` was passed
+where the runner's host triple differs from the intended target — both macOS rows and
+Windows ARM64 — while the Linux and Windows x64 rows relied on the host default, so a
+manual build has to pass `--target` itself.
+
+Two Debian bases are used deliberately for the x86_64 packages: `.deb` is built on 22.04
+for the older glibc, while AppImage and RPM are built on 24.04. The ARM64 row builds all
+three of its bundles on 24.04.
 
 Release builds deliberately skipped the Rust cache, so a stale cached native library
 (`transcribe-cpp`/`ggml`) could never be linked into a shipped artifact.
 
 ### Signing
 
-Everything below was gated on one `sign-binaries` switch; with it off, Tauri built
-unsigned and macOS fell back to ad-hoc signing (`signingIdentity: "-"`).
+The CI secrets below were gated on one `sign-binaries` switch. With it off, macOS fell
+back to ad-hoc signing (`signingIdentity: "-"`) and no updater artifacts were signed.
+Note that this switch only controlled the credentials injected into CI — it does **not**
+disable Windows signing, because `bundle.windows.signCommand` lives in
+`src-tauri/tauri.conf.json` and runs on every Windows bundle regardless of CI inputs.
 
 | Platform          | Mechanism                                       | Environment variables                                                                                                                                                    |
 | ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

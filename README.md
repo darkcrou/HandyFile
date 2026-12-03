@@ -45,7 +45,7 @@ source is currently the only way to install it.
 
 1. Install the platform prerequisites listed in [BUILD.md](BUILD.md#prerequisites).
 2. Follow the [setup instructions](BUILD.md#setup-instructions) to fetch dependencies and the VAD model.
-3. Build a production bundle with `bun run tauri build`.
+3. Build a production bundle with `bun run tauri build`. On Windows this stops at the configured Azure signing step, which has no credentials here — use `bun run tauri build --no-bundle` or remove `signCommand` from `src-tauri/tauri.conf.json`. See [BUILD.md](BUILD.md#windows-tauri-build-fails-at-bundling-with-program-not-found).
 4. Launch HandyFile and grant the necessary system permissions (microphone, accessibility).
 5. Configure your preferred keyboard shortcuts in Settings.
 
