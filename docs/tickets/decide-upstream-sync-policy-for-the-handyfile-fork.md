@@ -19,3 +19,5 @@ Open questions to settle when discussed:
 - Whether the fork tracks upstream tags/releases at all, or only selected fixes.
 
 Consequence: the answer determines what AGENTS.md says about where changes belong, and whether a rebrand-commit series is worth structuring now.
+
+Ordering: folded into [app-identifier-com-pais-handy-collides-with-installed-upstre.md](app-identifier-com-pais-handy-collides-with-installed-upstre.md), whose rebrand question settles it; it in turn blocks [implement-a-real-update-feed-for-handyfile.md](implement-a-real-update-feed-for-handyfile.md).

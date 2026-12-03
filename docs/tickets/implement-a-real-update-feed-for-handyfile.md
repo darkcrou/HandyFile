@@ -1,5 +1,5 @@
 ---
-status: open
+status: blocked
 priority: medium
 created: 2026-12-03
 started: null
@@ -18,4 +18,10 @@ This ticket is the proper implementation, once a release story exists:
 - Re-enable the checks that were neutralised, including the tray item and footer control.
 - Consider whether the portable-install path needs its own asset resolution.
 
-Depends on: the upstream sync policy ticket, because a release feed implies deciding which version the fork calls its own.
+Depends on: [decide-upstream-sync-policy-for-the-handyfile-fork.md](decide-upstream-sync-policy-for-the-handyfile-fork.md), because a release feed implies deciding which version the fork calls its own.
+
+Ordering: last, together with [release-builds-fail-without-upstream-s-updater-signing-key.md](release-builds-fail-without-upstream-s-updater-signing-key.md), whose fix this work subsumes.
+
+## Notes
+
+- Blocked on the sync policy decision above.

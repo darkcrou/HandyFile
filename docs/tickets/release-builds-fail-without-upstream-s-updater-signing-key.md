@@ -16,4 +16,6 @@ Relevant CLI strings: 'Updater signing is skipped due to --no-sign flag.' and '-
 
 Current state: commit 0736961 removed plugins.updater entirely (endpoints and pubkey) to stop the fork self-updating into upstream. createUpdaterArtifacts is still true with no pubkey configured, so the bundler probably now fails with 'failed to read pubkey from file' instead. Confirm which error actually occurs before choosing a fix.
 
-Next action: run a full build with TAURI_SIGNING_PRIVATE_KEY unset and record the actual failure. Then choose between gating createUpdaterArtifacts on the presence of a key, generating a HandyFile keypair (see the update feed ticket), or dropping the updater artifacts entirely.
+Next action: run a full build with TAURI_SIGNING_PRIVATE_KEY unset and record the actual failure. Then choose between gating createUpdaterArtifacts on the presence of a key, generating a HandyFile keypair (see [implement-a-real-update-feed-for-handyfile.md](implement-a-real-update-feed-for-handyfile.md)), or dropping the updater artifacts entirely.
+
+Ordering: no independent slot. Dropping createUpdaterArtifacts is undone by [implement-a-real-update-feed-for-handyfile.md](implement-a-real-update-feed-for-handyfile.md), so this is done with that ticket rather than before it.
