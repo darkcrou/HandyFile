@@ -1,8 +1,8 @@
 ---
-status: open
+status: in-progress
 priority: medium
 created: 2026-12-03
-started: null
+started: 2026-12-03
 completed: null
 ---
 

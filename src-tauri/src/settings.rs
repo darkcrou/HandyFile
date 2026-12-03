@@ -1189,13 +1189,21 @@ fn apply_settings_migrations(
     updated
 }
 
-/// Update checks are forced off (without touching the persisted setting) when
-/// `HANDY_DISABLE_UPDATER` is set — e.g. by the Nix package, since self-update
-/// can't work against an immutable /nix/store install.
+/// HandyFile publishes no release feed, and the inherited one was upstream
+/// Handy's, signed with upstream's own key — so upstream's signature validated
+/// and a fork build would install upstream over itself. Checking stays inert
+/// until the fork owns a feed and a keypair; see
+/// `docs/tickets/implement-a-real-update-feed-for-handyfile.md`.
+const FORK_UPDATER_DISABLED: bool = true;
+
+/// Update checks are forced off (without touching the persisted setting) in this
+/// fork, and when `HANDY_DISABLE_UPDATER` is set — e.g. by the Nix package, since
+/// self-update can't work against an immutable /nix/store install.
 pub fn update_checks_forced_disabled() -> bool {
     use std::sync::OnceLock;
     static IS_UPDATER_DISABLED: OnceLock<bool> = OnceLock::new();
-    *IS_UPDATER_DISABLED.get_or_init(|| utils::env_flag_enabled("HANDY_DISABLE_UPDATER"))
+    *IS_UPDATER_DISABLED
+        .get_or_init(|| FORK_UPDATER_DISABLED || utils::env_flag_enabled("HANDY_DISABLE_UPDATER"))
 }
 
 /// Effective updater state: the user's stored preference, overridden to `false`
@@ -1258,6 +1266,24 @@ mod tests {
         let result = get_stored_binding(&settings, "unknown");
 
         assert_eq!(result.unwrap_err(), "Binding with id 'unknown' not found");
+    }
+
+    /// HandyFile ships no release feed of its own, and the inherited one was
+    /// upstream Handy's. Update checking must therefore be inert regardless of
+    /// what the environment says.
+    #[test]
+    fn update_checks_are_forced_off() {
+        assert!(update_checks_forced_disabled());
+    }
+
+    /// A user must not be able to re-enable checking by flipping the stored
+    /// preference: there is no feed to check against.
+    #[test]
+    fn stored_preference_cannot_enable_update_checks() {
+        let mut settings = get_default_settings();
+        settings.update_checks_enabled = true;
+
+        assert!(!update_checks_effectively_enabled(&settings));
     }
 
     fn default_settings_json() -> serde_json::Value {

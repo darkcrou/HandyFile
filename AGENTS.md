@@ -9,7 +9,7 @@ This repository is **HandyFile**, a personal fork of [cjpais/Handy](https://gith
 - **Upstream:** `https://github.com/cjpais/Handy`
 - **Origin:** `git@github.com:darkcrou/HandyFile.git`
 - **No `upstream` remote is configured yet.** The policy for pulling upstream changes — remote name, cadence, and merge vs. rebase vs. cherry-pick — is undecided. See `docs/tickets/decide-upstream-sync-policy-for-the-handyfile-fork.md`. Do not add an `upstream` remote or merge upstream work without asking first.
-- **Known hazards** are ticketed rather than fixed: fork builds currently self-update into upstream releases (`docs/tickets/fork-builds-would-self-update-into-upstream-handy-releases.md`) and share upstream's app identifier `com.pais.handy` (`docs/tickets/app-identifier-com-pais-handy-collides-with-installed-upstre.md`).
+- **Known hazards** are ticketed rather than fixed. Update checking is inert in this fork: no feed, no public key, and checks forced off in `settings.rs`, because the inherited feed was upstream's and signed with upstream's key. Re-enabling it requires a HandyFile-owned feed — `docs/tickets/implement-a-real-update-feed-for-handyfile.md`. Release builds also fail without upstream's updater signing key — `docs/tickets/release-builds-fail-without-upstream-s-updater-signing-key.md`. The app identifier is still upstream's `com.pais.handy`, so a built HandyFile shares settings and LaunchServices identity with an installed Handy — `docs/tickets/app-identifier-com-pais-handy-collides-with-installed-upstre.md`.
 
 ### What upstream documentation does not govern here
 
