@@ -36,9 +36,9 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
   // render could fire an update check before HANDY_DISABLE_UPDATER is known.
   const settingsLoaded =
     !isLoading && settings !== null && updateChecksLocked !== null;
-  // Forced-off by system configuration (HANDY_DISABLE_UPDATER) overrides the
-  // stored preference without persisting it, mirroring the backend's effective
-  // updater state.
+  // Update checking is forced off in this build and also by system
+  // configuration (HANDY_DISABLE_UPDATER); either overrides the stored
+  // preference without persisting it, mirroring the backend's effective state.
   const updateChecksEnabled =
     (settings?.update_checks_enabled ?? false) && updateChecksLocked === false;
 
