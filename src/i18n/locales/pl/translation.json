@@ -494,7 +494,7 @@
       "updateChecks": {
         "label": "Sprawdzaj aktualizacje",
         "description": "Automatycznie sprawdzaj nowe wersje Handy",
-        "lockedDescription": "Wyłączone przez konfigurację systemową (HANDY_DISABLE_UPDATER)"
+        "lockedDescription": "Update checking is disabled in this build"
       },
       "soundTheme": {
         "label": "Motyw dźwiękowy",

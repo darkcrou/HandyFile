@@ -612,17 +612,17 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Check whether update checks are locked by system configuration
-    // (e.g. HANDY_DISABLE_UPDATER, set by the Nix package)
+    // Check whether update checks are locked. Always locked in a HandyFile build,
+    // and also when HANDY_DISABLE_UPDATER is set (e.g. by the Nix package).
     loadUpdateChecksLocked: async () => {
       try {
         const locked = await commands.isUpdateChecksLocked();
         set({ updateChecksLocked: locked });
       } catch (error) {
         console.error("Failed to check update checks lock state:", error);
-        // Fail open: an unknown lock state means "not locked", otherwise the
-        // update checker waits for it forever and checks never start.
-        set({ updateChecksLocked: false });
+        // Fail closed: an unknown lock state must not re-enable a checker whose
+        // release feed no longer exists.
+        set({ updateChecksLocked: true });
       }
     },
 

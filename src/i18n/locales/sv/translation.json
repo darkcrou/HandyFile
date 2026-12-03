@@ -494,7 +494,7 @@
       "updateChecks": {
         "label": "Sök efter uppdateringar",
         "description": "Sök automatiskt efter nya versioner av Handy",
-        "lockedDescription": "Inaktiverad av systemkonfiguration (HANDY_DISABLE_UPDATER)"
+        "lockedDescription": "Update checking is disabled in this build"
       },
       "soundTheme": {
         "label": "Ljudtema",

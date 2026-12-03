@@ -494,7 +494,7 @@
       "updateChecks": {
         "label": "检查更新",
         "description": "自动检查 Handy 的新版本",
-        "lockedDescription": "已被系统配置禁用 (HANDY_DISABLE_UPDATER)"
+        "lockedDescription": "Update checking is disabled in this build"
       },
       "soundTheme": {
         "label": "声音主题",

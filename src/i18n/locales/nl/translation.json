@@ -494,7 +494,7 @@
       "updateChecks": {
         "label": "Controleren op updates",
         "description": "Automatisch controleren op nieuwe versies van Handy",
-        "lockedDescription": "Uitgeschakeld door systeemconfiguratie (HANDY_DISABLE_UPDATER)"
+        "lockedDescription": "Update checking is disabled in this build"
       },
       "whatsNewPreview": {
         "title": "Voorbeeld van release-notes",

@@ -207,8 +207,8 @@ cannot enable or configure signing. Azure Trusted Signing is a cloud service, so
 release signing cannot be reproduced offline.
 
 `bundle.createUpdaterArtifacts` produces the minisign-signed payloads consumed by
-`plugins.updater` — which in this fork still points at upstream's feed. See
-`docs/tickets/fork-builds-would-self-update-into-upstream-handy-releases.md`.
+`plugins.updater`. This fork declares no updater endpoint and no public key, so nothing
+consumes them yet — see `docs/tickets/implement-a-real-update-feed-for-handyfile.md`.
 
 ### Pre-build configuration edits
 
