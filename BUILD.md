@@ -171,7 +171,8 @@ tagged `v<version>`. The tag name and release name both came from that version f
 
 `--bundles` was passed on the three Linux rows only. `--target` was passed on both macOS
 rows and Windows ARM64; the Linux rows and Windows x64 relied on the host default target,
-so a manual build has to pass `--target` itself.
+so a manual build targeting anything other than its own host default must pass `--target`
+explicitly.
 
 Two Debian bases are used deliberately for the x86_64 packages: `.deb` is built on 22.04
 for the older glibc, while AppImage and RPM are built on 24.04. The ARM64 row builds all
@@ -187,7 +188,7 @@ Apple certificate import, the installation of `trusted-signing-cli`, and the cre
 injected into the build. With it off, macOS fell back to ad-hoc signing
 (`signingIdentity: "-"`) and no updater artifacts were signed. It did **not** disable
 Windows signing, because `bundle.windows.signCommand` lives in
-`src-tauri/tauri.conf.json` and runs on every Windows bundle regardless of CI inputs.
+`src-tauri/tauri.conf.json` and runs on every Windows bundle unless `--no-sign` is passed.
 
 | Platform          | Mechanism                                       | Environment variables                                                                                                                                                    |
 | ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -199,10 +200,11 @@ macOS signing imported the `.p12` into a throwaway `build.keychain` and derived
 `APPLE_SIGNING_IDENTITY` from the imported certificate's `Developer ID Application`
 common name instead of hardcoding it.
 
-Windows signing is not a `tauri build` flag: `bundle.windows.signCommand` in
-`src-tauri/tauri.conf.json` invokes `trusted-signing-cli`, whose Azure endpoint,
-account, and profile are configured there. Azure Trusted Signing is a cloud service,
-so Windows release signing cannot be reproduced offline.
+Azure Trusted Signing cannot be enabled or configured through a `tauri build` flag:
+`bundle.windows.signCommand` in `src-tauri/tauri.conf.json` invokes `trusted-signing-cli`,
+whose Azure endpoint, account, and profile are configured there. `--no-sign` skips it, but
+it cannot make signing work. Azure Trusted Signing is a cloud service, so Windows release
+signing cannot be reproduced offline.
 
 `bundle.createUpdaterArtifacts` produces the minisign-signed payloads consumed by
 `plugins.updater` — which in this fork still points at upstream's feed. See
@@ -378,7 +380,8 @@ bun run tauri dev
 # Or build the installer with code signing skipped:
 bun run tauri build --no-sign
 
-# Or just compile a release binary, skipping bundling entirely (not installable —
-# the runtime libraries in transcribe-libs are only staged by the bundling step):
+# Or just compile a release binary, skipping bundling entirely. Compilation still
+# stages the runtime libraries into transcribe-libs/, but bundling is what places them
+# beside the executable, so the result is not installable:
 bun run tauri build --no-bundle
 ```
